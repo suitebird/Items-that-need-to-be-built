@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SuiteBird — Micro-Occupancy Analytics Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#3A7FD5;--blue-l:#E8F2FB;--blue-d:#2260B0;
+  --purple:#4A2080;
+  --green:#2D7A4F;--green-l:#E8F5EE;
+  --amber:#B8720A;--amber-l:#FDF3E3;
+  --red:#C0392B;--red-l:#FDECEA;
+  --ink:#1a1620;--ink2:#3d3548;--muted:#7a728a;
+  --warm:#F6F8FC;--warmer:#EDF3FA;--white:#fff;
+  --border:rgba(58,127,213,0.12);
+  --r:10px;--r-lg:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--warm);color:var(--ink);min-height:100vh;}
+
+/* ── HEADER BAND ── */
+.header{
+  background:linear-gradient(135deg,#0e2040 0%,#1a3a7a 50%,var(--blue) 100%);
+  padding:28px 32px 24px;color:white;position:relative;overflow:hidden;
+}
+.header-bird{position:absolute;right:32px;top:50%;transform:translateY(-50%);font-size:72px;opacity:0.07;}
+.header-tag{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;opacity:0.55;margin-bottom:5px;}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;margin-bottom:3px;}
+.header-sub{font-size:13px;opacity:0.65;line-height:1.6;}
+.dev-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:0.5px solid rgba(255,255,255,0.2);border-radius:20px;padding:4px 12px;font-size:11px;margin-top:12px;font-family:'DM Mono',monospace;}
+
+/* ── DEV NOTES ── */
+.dev-note{background:var(--ink);color:white;border-radius:var(--r-lg);padding:16px 20px;margin:20px 32px 0;font-size:12px;line-height:1.8;font-family:'DM Mono',monospace;}
+.dev-note-title{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.5;margin-bottom:6px;}
+.dev-note span{color:#9FE1CB;}
+.dev-note em{color:#FAC75A;font-style:normal;}
+
+/* ── LAYOUT ── */
+.page{padding:24px 32px;max-width:1080px;margin:0 auto;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:20px;position:relative;overflow:hidden;}
+.card.hl{background:linear-gradient(135deg,var(--blue-l),#d8ecff);border-color:var(--blue);}
+.card.hl-green{background:linear-gradient(135deg,var(--green-l),#d0ead8);border-color:var(--green);}
+.card-eyebrow{font-size:9px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.card.hl .card-eyebrow{color:var(--blue-d);}
+.card.hl-green .card-eyebrow{color:var(--green);}
+.card-val{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;line-height:1;margin-bottom:3px;}
+.card-val.blue{color:var(--blue-d);}
+.card-val.green{color:var(--green);}
+.card-sub{font-size:12px;color:var(--muted);line-height:1.5;}
+.card-up{color:var(--green);font-weight:500;}
+.card-accent{position:absolute;top:0;left:0;right:0;height:3px;}
+.accent-blue{background:var(--blue);}
+.accent-green{background:var(--green);}
+.accent-amber{background:var(--amber);}
+
+/* ── SECTION ── */
+.section-label{font-size:10px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:0.5px;background:var(--border);}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;margin-bottom:4px;}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6;}
+
+/* ── OCCUPANCY BAR ── */
+.occ-group{margin-bottom:18px;}
+.occ-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.occ-label{font-size:13px;font-weight:500;}
+.occ-pct{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;}
+.occ-track{height:12px;background:var(--warmer);border-radius:6px;overflow:hidden;display:flex;border:0.5px solid var(--border);}
+.seg-resident{background:#C8C4BC;transition:width 0.8s ease;}
+.seg-sb{background:var(--blue);transition:width 0.8s ease;}
+.seg-vacant{background:transparent;}
+.occ-legend{display:flex;gap:16px;margin-top:6px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* ── SLIDER ── */
+.slider-group{margin-bottom:16px;}
+.slider-meta{display:flex;justify-content:space-between;margin-bottom:6px;}
+.slider-label{font-size:12px;font-weight:500;}
+.slider-val{font-size:12px;font-weight:500;color:var(--blue);font-family:'DM Mono',monospace;}
+input[type=range]{
+  width:100%;height:4px;border-radius:2px;appearance:none;
+  background:linear-gradient(to right,var(--blue) 0%,var(--blue) var(--pct,50%),var(--border) var(--pct,50%));
+  cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blue);border:2px solid white;box-shadow:0 1px 4px rgba(58,127,213,0.3);}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);padding:8px 14px;background:var(--warmer);border-bottom:0.5px solid var(--border);text-align:left;}
+.data-table td{font-size:13px;padding:11px 14px;border-bottom:0.5px solid var(--border);color:var(--ink2);}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:var(--warmer);}
+.data-table td.mono{font-family:'DM Mono',monospace;font-size:12px;}
+.data-table td.green{color:var(--green);font-weight:500;}
+.data-table td.blue{color:var(--blue);font-weight:500;}
+.data-table td.amber{color:var(--amber);font-weight:500;}
+.data-table td.bold{font-weight:500;color:var(--ink);}
+
+/* ── FORMULA BOX ── */
+.formula{background:var(--ink);border-radius:var(--r);padding:14px 18px;font-family:'DM Mono',monospace;font-size:13px;color:white;line-height:1.8;margin-bottom:16px;}
+.formula .comment{color:rgba(255,255,255,0.35);}
+.formula .key{color:#9FE1CB;}
+.formula .val{color:#FAC75A;}
+.formula .op{color:#7BB8F0;}
+
+/* ── PILL / BADGE ── */
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:500;}
+.pill-blue{background:var(--blue-l);color:var(--blue-d);}
+.pill-green{background:var(--green-l);color:var(--green);}
+.pill-amber{background:var(--amber-l);color:var(--amber);}
+.delta-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--blue-l),var(--green-l));border-radius:var(--r);padding:10px 16px;font-size:13px;font-weight:500;color:var(--blue-d);margin-top:10px;border:0.5px solid var(--border);}
+.delta-val{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--green);}
+
+/* ── PORTFOLIO ── */
+.portfolio-row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:0.5px solid var(--border);}
+.portfolio-row:last-child{border-bottom:none;}
+.pf-name{font-size:13px;font-weight:500;width:180px;flex-shrink:0;}
+.pf-track{flex:1;height:8px;background:var(--warmer);border-radius:4px;overflow:hidden;display:flex;}
+.pf-res{background:#C8C4BC;border-radius:4px 0 0 4px;}
+.pf-sb{background:var(--blue);}
+.pf-pct{font-family:'DM Mono',monospace;font-size:12px;color:var(--blue);width:52px;text-align:right;flex-shrink:0;}
+.pf-delta{font-size:11px;color:var(--green);font-weight:500;width:52px;text-align:right;flex-shrink:0;}
+
+/* ── NOI TABLE ── */
+.noi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--r-lg);overflow:hidden;}
+.noi-cell{background:var(--white);padding:13px 14px;}
+.noi-cell.head{background:var(--warmer);font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+.noi-cell.hl{background:var(--blue-l);}
+.noi-label{font-size:12px;color:var(--muted);margin-bottom:3px;}
+.noi-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;}
+
+/* ── CONVERSION ── */
+.conv-card{background:var(--ink);color:white;border-radius:var(--r-lg);padding:20px 24px;}
+.conv-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:300;margin-bottom:14px;opacity:0.85;}
+.conv-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid rgba(255,255,255,0.08);}
+.conv-row:last-child{border-bottom:none;padding-top:12px;}
+.conv-label{font-size:12px;opacity:0.6;}
+.conv-val{font-family:'Cormorant Garamond',serif;font-size:22px;}
+.conv-green{color:#9FE1CB;}
+.conv-gold{color:#FAC75A;}
+
+@media(max-width:768px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}
+  .page,.header,.dev-note{padding-left:16px;padding-right:16px;}
+  .dev-note{margin:16px 0 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-bird">🐦</div>
+  <div class="header-tag">SuiteBird · Proprietary Module 01</div>
+  <div class="header-title">Micro-Occupancy Analytics Engine</div>
+  <div class="header-sub">The metric that no other senior housing software calculates.<br>Every guest stay night adds to the community's reported occupancy rate.</div>
+  <div class="dev-badge">🔒 Custom build required · No open source equivalent</div>
+</div>
+
+<!-- DEV NOTE -->
+<div class="dev-note" style="margin:20px 32px 0;">
+  <div class="dev-note-title">Developer brief</div>
+  <span>// This module is SuiteBird's core IP. Build as a Node.js API + React dashboard component.</span><br>
+  <span>// API endpoint: </span><em>GET /api/analytics/occupancy?community_id=X&period=MTD</em><br>
+  <span>// Nightly cron job snapshots occupancy to </span><em>occupancy_log</em><span> table at midnight.</span><br>
+  <span>// Portfolio rollup aggregates across all communities in an enterprise account.</span><br>
+  <span>// Formula: blended_rate = (resident_nights + sb_nights) / (total_units × period_days)</span>
+</div>
+
+<div class="page">
+
+  <!-- CORE METRICS -->
+  <div style="margin-bottom:8px;margin-top:8px;">
+    <div class="section-label">Live community metrics</div>
+  </div>
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-accent accent-blue"></div>
+      <div class="card-eyebrow">Total units</div>
+      <div class="card-val blue" id="m-total">166</div>
+      <div class="card-sub">Meadowbrook capacity</div>
+    </div>
+    <div class="card">
+      <div class="card-accent" style="background:#C8C4BC;"></div>
+      <div class="card-eyebrow">Resident occupancy</div>
+      <div class="card-val" id="m-res-pct">83.0%</div>
+      <div class="card-sub" id="m-res-units">138 of 166 units occupied</div>
+    </div>
+    <div class="card hl">
+      <div class="card-accent accent-blue"></div>
+      <div class="card-eyebrow">SuiteBird nights MTD</div>
+      <div class="card-val blue" id="m-sb-nights">6</div>
+      <div class="card-sub">Guest stay nights added</div>
+    </div>
+    <div class="card hl-green">
+      <div class="card-accent accent-green"></div>
+      <div class="card-eyebrow">Blended rate</div>
+      <div class="card-val green" id="m-blended">84.2%</div>
+      <div class="card-sub card-up" id="m-delta">↑ +1.2 pts vs baseline</div>
+    </div>
+  </div>
+
+  <!-- SLIDERS -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Community inputs</div>
+      <div class="section-sub">Adjust to model different scenarios</div>
+
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-label">Total community units</span>
+          <span class="slider-val" id="sv-units">166</span>
+        </div>
+        <input type="range" min="50" max="400" value="166" id="sl-units" oninput="calc()"/>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-label">Baseline resident occupancy</span>
+          <span class="slider-val" id="sv-res">83%</span>
+        </div>
+        <input type="range" min="60" max="98" value="83" id="sl-res" oninput="calc()"/>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-label">SuiteBird units activated</span>
+          <span class="slider-val" id="sv-sbunits">3</span>
+        </div>
+        <input type="range" min="1" max="10" value="3" id="sl-sbunits" oninput="calc()"/>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-label">Average unit utilization</span>
+          <span class="slider-val" id="sv-util">65%</span>
+        </div>
+        <input type="range" min="20" max="100" value="65" id="sl-util" oninput="calc()"/>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-meta">
+          <span class="slider-label">Reporting period (days)</span>
+          <span class="slider-val" id="sv-period">30</span>
+        </div>
+        <input type="range" min="7" max="90" value="30" id="sl-period" oninput="calc()"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Occupancy breakdown</div>
+      <div class="section-sub">How SuiteBird moves the needle</div>
+
+      <div class="occ-group">
+        <div class="occ-meta">
+          <span class="occ-label">Resident baseline</span>
+          <span class="occ-pct" id="ob-res">83.0%</span>
+        </div>
+        <div class="occ-track">
+          <div class="seg-resident" id="bar-res" style="width:83%"></div>
+        </div>
+      </div>
+
+      <div class="occ-group">
+        <div class="occ-meta">
+          <span class="occ-label">Blended with SuiteBird</span>
+          <span class="occ-pct" id="ob-blend">84.2%</span>
+        </div>
+        <div class="occ-track">
+          <div class="seg-resident" id="bar-res2" style="width:83%"></div>
+          <div class="seg-sb" id="bar-sb" style="width:1.2%"></div>
+        </div>
+      </div>
+
+      <div class="occ-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#C8C4BC;"></div>Long-term residents</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--blue);"></div>SuiteBird guest stays</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--warmer);border:0.5px solid var(--border);"></div>Vacant</div>
+      </div>
+
+      <div class="delta-badge" style="margin-top:18px;width:100%;">
+        <div>
+          <div style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;">Points added to reported rate</div>
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <div class="delta-val" id="delta-pts">+1.2</div>
+            <div style="font-size:13px;color:var(--muted);">percentage points</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULA -->
+  <div class="section-label" style="margin-top:8px;">The formula — proprietary to SuiteBird</div>
+  <div class="formula">
+    <span class="comment">// Blended Micro-Occupancy Rate — SuiteBird's core calculation</span><br>
+    <span class="comment">// No existing senior housing software computes this metric</span><br><br>
+    <span class="key">resident_nights</span> <span class="op">=</span> <span class="val">total_units × baseline_occupancy_pct × period_days</span><br>
+    <span class="key">sb_nights</span> <span class="op">=</span> <span class="val">sb_units × utilization_pct × period_days</span><br>
+    <span class="key">total_available_nights</span> <span class="op">=</span> <span class="val">total_units × period_days</span><br><br>
+    <span class="key">blended_rate</span> <span class="op">=</span> <span class="val">(resident_nights + sb_nights) / total_available_nights × 100</span><br>
+    <span class="key">delta</span> <span class="op">=</span> <span class="val">blended_rate - baseline_occupancy_pct</span><br><br>
+    <span class="comment">// Store nightly snapshot in occupancy_log for trend reporting</span><br>
+    <span class="comment">// Portfolio rollup = weighted average across all enterprise communities</span>
+  </div>
+
+  <!-- MONTHLY TREND TABLE -->
+  <div class="section-label">Monthly trend</div>
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Baseline</th>
+          <th>SuiteBird nights</th>
+          <th>Blended rate</th>
+          <th>Delta</th>
+          <th>Trial conversions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="bold">January</td><td class="mono">82.1%</td><td class="mono">4</td><td class="blue">82.7%</td><td class="green">+0.6 pts</td><td class="mono">1</td></tr>
+        <tr><td class="bold">February</td><td class="mono">81.8%</td><td class="mono">7</td><td class="blue">82.9%</td><td class="green">+1.1 pts</td><td class="mono">2</td></tr>
+        <tr><td class="bold">March</td><td class="mono">83.0%</td><td class="mono">9</td><td class="blue">84.4%</td><td class="green">+1.4 pts</td><td class="mono">3</td></tr>
+        <tr><td class="bold">April (MTD)</td><td class="mono">83.0%</td><td class="mono" id="trend-sb">6</td><td class="blue" id="trend-blend">84.2%</td><td class="green" id="trend-delta">+1.2 pts</td><td class="mono">1</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PORTFOLIO ROLLUP -->
+  <div class="section-label">Portfolio rollup — enterprise view</div>
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px;">
+    <div style="padding:14px 16px;background:var(--warmer);border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:13px;font-weight:500;">All communities · Pacific Northwest portfolio</div>
+      <div class="pill pill-blue">5 communities · 15 SuiteBird units</div>
+    </div>
+    <div id="portfolio-rows">
+      <!-- populated by JS -->
+    </div>
+    <div style="padding:13px 16px;background:var(--ink);display:flex;align-items:center;gap:14px;">
+      <div class="pf-name" style="color:white;font-weight:500;">Portfolio average</div>
+      <div style="flex:1;height:8px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;display:flex;">
+        <div style="background:#A0A0A0;width:83%"></div>
+        <div style="background:var(--blue);width:1.4%"></div>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:12px;color:white;width:52px;text-align:right;">84.4%</div>
+      <div style="font-size:11px;color:#9FE1CB;font-weight:500;width:52px;text-align:right;">+1.4 pts</div>
+    </div>
+  </div>
+
+  <!-- NOI SENSITIVITY -->
+  <div class="section-label">NOI sensitivity — occupancy × revenue impact</div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="section-title">Net Operating Income model</div>
+    <div class="section-sub">How micro-occupancy gains translate to real NOI. Based on avg monthly rent of $4,200/unit.</div>
+    <div class="noi-grid">
+      <div class="noi-cell head">Scenario</div>
+      <div class="noi-cell head">Blended rate</div>
+      <div class="noi-cell head">Annual revenue lift</div>
+      <div class="noi-cell head">NOI impact (40% margin)</div>
+      <div class="noi-cell"><div class="noi-label">Baseline only</div><div class="noi-val">83.0%</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--muted);">—</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--muted);">—</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--muted);">—</div></div>
+      <div class="noi-cell"><div class="noi-label">Conservative (+0.5 pts)</div><div class="noi-val">83.5%</div></div>
+      <div class="noi-cell hl"><div class="noi-val" style="color:var(--blue);">+$50,400</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--green);">+$20,160</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--green);">+$20K/yr</div></div>
+      <div class="noi-cell"><div class="noi-label">Moderate (+1.2 pts)</div><div class="noi-val">84.2%</div></div>
+      <div class="noi-cell hl"><div class="noi-val" style="color:var(--blue);">+$120,960</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--green);">+$48,384</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--green);">+$48K/yr</div></div>
+      <div class="noi-cell"><div class="noi-label">Strong (+2.0 pts)</div><div class="noi-val">85.0%</div></div>
+      <div class="noi-cell hl"><div class="noi-val" style="color:var(--blue);">+$201,600</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--green);">+$80,640</div></div>
+      <div class="noi-cell"><div class="noi-val" style="color:var(--green);">+$80K/yr</div></div>
+    </div>
+  </div>
+
+  <!-- CONVERSION VALUE -->
+  <div class="section-label">Trial stay conversion value</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Trial → resident pipeline</div>
+      <div class="section-sub">Each trial stay that converts to a resident generates significant long-term revenue.</div>
+      <div class="slider-group" style="margin-top:8px;">
+        <div class="slider-meta"><span class="slider-label">Trial stays this month</span><span class="slider-val" id="sv-trials">7</span></div>
+        <input type="range" min="1" max="30" value="7" id="sl-trials" oninput="calcConv()"/>
+      </div>
+      <div class="slider-group">
+        <div class="slider-meta"><span class="slider-label">Conversion rate</span><span class="slider-val" id="sv-convrate">18%</span></div>
+        <input type="range" min="5" max="50" value="18" id="sl-convrate" oninput="calcConv()"/>
+      </div>
+      <div class="slider-group">
+        <div class="slider-meta"><span class="slider-label">Average monthly rent</span><span class="slider-val" id="sv-rent">$4,200</span></div>
+        <input type="range" min="2000" max="8000" step="100" value="4200" id="sl-rent" oninput="calcConv()"/>
+      </div>
+      <div class="slider-group">
+        <div class="slider-meta"><span class="slider-label">Average residency length (months)</span><span class="slider-val" id="sv-tenure">28</span></div>
+        <input type="range" min="6" max="60" value="28" id="sl-tenure" oninput="calcConv()"/>
+      </div>
+    </div>
+    <div class="conv-card">
+      <div class="conv-title">Conversion value output</div>
+      <div class="conv-row">
+        <div class="conv-label">Trial stays this month</div>
+        <div class="conv-val" id="cv-trials">7</div>
+      </div>
+      <div class="conv-row">
+        <div class="conv-label">Expected conversions</div>
+        <div class="conv-val conv-gold" id="cv-conversions">1.3</div>
+      </div>
+      <div class="conv-row">
+        <div class="conv-label">Revenue per conversion</div>
+        <div class="conv-val" id="cv-per">$117,600</div>
+      </div>
+      <div class="conv-row">
+        <div class="conv-label">Projected annual pipeline</div>
+        <div class="conv-val conv-green" id="cv-annual">$1.84M</div>
+      </div>
+      <div class="conv-row" style="border-top:0.5px solid rgba(255,255,255,0.15);margin-top:4px;">
+        <div class="conv-label" style="font-weight:500;">APFM equivalent fee saved</div>
+        <div class="conv-val conv-gold" id="cv-apfm">$27,600</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API SPEC NOTE -->
+  <div class="dev-note" style="margin:0 0 32px;">
+    <div class="dev-note-title">API spec — endpoints this module requires</div>
+    <span>GET  </span><em>/api/analytics/occupancy</em><span>          → blended rate, delta, trend data</span><br>
+    <span>GET  </span><em>/api/analytics/portfolio</em><span>          → all communities in enterprise account</span><br>
+    <span>GET  </span><em>/api/analytics/conversions</em><span>        → trial stay → resident conversion pipeline</span><br>
+    <span>GET  </span><em>/api/analytics/noi</em><span>                → NOI sensitivity based on current rate</span><br>
+    <span>POST </span><em>/api/occupancy/snapshot</em><span>           → nightly cron: log daily occupancy state</span><br>
+    <br>
+    <span>// DB tables: </span><em>occupancy_log</em><span> (nightly snapshots), </span><em>stay_nights</em><span> (per booking), </span><em>conversion_events</em>
+  </div>
+
+</div>
+
+<script>
+const communities=[
+  {name:'Meadowbrook Senior Living',base:83,sb:1.2},{name:'Riverside Gardens',base:78,sb:1.8},
+  {name:'Cascade Ridge',base:91,sb:0.9},{name:'Pinebrook Commons',base:75,sb:2.1},{name:'Harborview Place',base:86,sb:1.4}
+];
+
+function renderPortfolio(){
+  const el=document.getElementById('portfolio-rows');
+  el.innerHTML=communities.map(c=>{
+    const blend=(c.base+c.sb).toFixed(1);
+    const resPct=(c.base/100*83).toFixed(0); // approximate
+    return `<div class="portfolio-row">
+      <div class="pf-name">${c.name}</div>
+      <div class="pf-track"><div class="pf-res" style="width:${c.base}%"></div><div class="pf-sb" style="width:${c.sb}%"></div></div>
+      <div class="pf-pct">${blend}%</div>
+      <div class="pf-delta">+${c.sb} pts</div>
+    </div>`;
+  }).join('');
+}
+
+function setSliderGradient(el){
+  const min=+el.min,max=+el.max,val=+el.value;
+  const pct=((val-min)/(max-min)*100)+'%';
+  el.style.setProperty('--pct',pct);
+}
+
+function calc(){
+  const units=+document.getElementById('sl-units').value;
+  const res=+document.getElementById('sl-res').value;
+  const sbUnits=+document.getElementById('sl-sbunits').value;
+  const util=+document.getElementById('sl-util').value;
+  const period=+document.getElementById('sl-period').value;
+
+  document.getElementById('sv-units').textContent=units;
+  document.getElementById('sv-res').textContent=res+'%';
+  document.getElementById('sv-sbunits').textContent=sbUnits;
+  document.getElementById('sv-util').textContent=util+'%';
+  document.getElementById('sv-period').textContent=period;
+
+  document.querySelectorAll('input[type=range]').forEach(setSliderGradient);
+
+  const resNights=units*(res/100)*period;
+  const sbNights=sbUnits*(util/100)*period;
+  const totalNights=units*period;
+  const blended=((resNights+sbNights)/totalNights*100);
+  const delta=blended-res;
+
+  document.getElementById('m-total').textContent=units;
+  document.getElementById('m-res-pct').textContent=res.toFixed(1)+'%';
+  document.getElementById('m-res-units').textContent=Math.round(units*res/100)+' of '+units+' units occupied';
+  document.getElementById('m-sb-nights').textContent=Math.round(sbNights);
+  document.getElementById('m-blended').textContent=blended.toFixed(1)+'%';
+  document.getElementById('m-delta').textContent='↑ +'+delta.toFixed(1)+' pts vs baseline';
+
+  document.getElementById('ob-res').textContent=res.toFixed(1)+'%';
+  document.getElementById('ob-blend').textContent=blended.toFixed(1)+'%';
+  document.getElementById('bar-res').style.width=res+'%';
+  document.getElementById('bar-res2').style.width=res+'%';
+  document.getElementById('bar-sb').style.width=delta+'%';
+  document.getElementById('delta-pts').textContent='+'+delta.toFixed(1);
+
+  document.getElementById('trend-sb').textContent=Math.round(sbNights);
+  document.getElementById('trend-blend').textContent=blended.toFixed(1)+'%';
+  document.getElementById('trend-delta').textContent='+'+delta.toFixed(1)+' pts';
+}
+
+function calcConv(){
+  const trials=+document.getElementById('sl-trials').value;
+  const rate=+document.getElementById('sl-convrate').value;
+  const rent=+document.getElementById('sl-rent').value;
+  const tenure=+document.getElementById('sl-tenure').value;
+
+  document.getElementById('sv-trials').textContent=trials;
+  document.getElementById('sv-convrate').textContent=rate+'%';
+  document.getElementById('sv-rent').textContent='$'+rent.toLocaleString();
+  document.getElementById('sv-tenure').textContent=tenure;
+
+  document.querySelectorAll('input[type=range]').forEach(setSliderGradient);
+
+  const conversions=trials*(rate/100);
+  const perConv=rent*tenure;
+  const annual=conversions*12*perConv;
+  const apfm=conversions*12*rent*2; // approx 2-month fee
+
+  document.getElementById('cv-trials').textContent=trials;
+  document.getElementById('cv-conversions').textContent=conversions.toFixed(1);
+  document.getElementById('cv-per').textContent='$'+Math.round(perConv).toLocaleString();
+  document.getElementById('cv-annual').textContent='$'+millify(annual);
+  document.getElementById('cv-apfm').textContent='$'+Math.round(apfm).toLocaleString();
+}
+
+function millify(n){
+  if(n>=1000000)return (n/1000000).toFixed(2)+'M';
+  if(n>=1000)return (n/1000).toFixed(0)+'K';
+  return Math.round(n).toString();
+}
+
+renderPortfolio();
+calc();
+calcConv();
+document.querySelectorAll('input[type=range]').forEach(setSliderGradient);
+</script>
+</body>
+</html>

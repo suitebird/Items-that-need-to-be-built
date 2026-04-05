@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SuiteBird — Guest Listing Page + Brand Customizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --com:#3A7FD5;--com-d:#2260B0;--com-l:#E8F2FB;
+  --purple:#4A2080;
+  --ink:#1a1620;--ink2:#3d3548;--muted:#7a728a;
+  --warm:#F6F8FC;--warmer:#EDF3FA;--white:#fff;
+  --border:rgba(58,127,213,0.12);--border-med:rgba(58,127,213,0.2);
+  --green:#2D7A4F;--green-l:#E8F5EE;
+  --gold:#B8935A;--gold-l:#F5ECD8;
+  --r:10px;--r-lg:14px;--r-xl:20px;
+}
+body{font-family:'DM Sans',sans-serif;background:#0e1420;color:var(--ink);min-height:100vh;}
+
+/* ── OUTER CHROME ── */
+.chrome-header{
+  background:linear-gradient(135deg,#0e1420,#1a2540);
+  border-bottom:0.5px solid rgba(255,255,255,0.06);
+  padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+}
+.chrome-logo{display:flex;align-items:center;gap:8px;}
+.chrome-logo-text{font-size:15px;font-weight:500;color:white;}
+.chrome-tag{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);}
+.dev-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.12);border-radius:20px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.6);font-family:'DM Mono',monospace;}
+
+/* ── CUSTOMIZER BAR ── */
+.customizer{
+  background:#131c2e;
+  border-bottom:0.5px solid rgba(255,255,255,0.06);
+  padding:12px 24px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.cust-section{display:flex;align-items:center;gap:10px;}
+.cust-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);}
+.cust-divider{width:0.5px;height:24px;background:rgba(255,255,255,0.08);}
+.swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.2s;flex-shrink:0;}
+.swatch:hover{transform:scale(1.1);}
+.swatch.active{border-color:white;transform:scale(1.1);}
+.custom-swatch{position:relative;}
+.custom-swatch input[type=color]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border-radius:50%;}
+.custom-swatch .swatch{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);}
+.cust-input{background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:6px 12px;font-size:12px;font-family:'DM Sans',sans-serif;color:white;width:200px;}
+.cust-input:focus{outline:none;border-color:rgba(255,255,255,0.25);}
+.logo-upload-btn{background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.7);cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.cust-hint{margin-left:auto;font-size:11px;color:rgba(255,255,255,0.25);font-style:italic;}
+
+/* ── URL BAR ── */
+.url-bar{
+  background:#0a1020;
+  border-bottom:0.5px solid rgba(255,255,255,0.05);
+  padding:8px 24px;
+  display:flex;align-items:center;gap:10px;
+}
+.url-dots{display:flex;gap:5px;}
+.url-dot{width:10px;height:10px;border-radius:50%;}
+.url-field{flex:1;background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.07);border-radius:6px;padding:5px 12px;font-size:11px;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;}
+
+/* ── PAGE WRAPPER ── */
+.page-wrap{background:var(--warm);min-height:calc(100vh - 160px);}
+
+/* ── HERO ── */
+.lp-hero{
+  position:relative;height:75vh;min-height:480px;
+  display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;
+}
+.lp-bg{position:absolute;inset:0;transition:background 0.6s ease;}
+.lp-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,18,40,0.12) 0%,rgba(10,18,40,0) 30%,rgba(10,18,40,0.7) 100%);}
+.lp-grain{
+  position:absolute;inset:0;opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.lp-nav{
+  position:absolute;top:0;left:0;right:0;padding:20px 32px;
+  display:flex;align-items:center;justify-content:space-between;z-index:10;
+}
+.lp-com-logo{display:flex;align-items:center;gap:10px;}
+.lp-logo-circle{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:500;color:white;overflow:hidden;
+  transition:background 0.3s;
+}
+.lp-logo-circle img{width:100%;height:100%;object-fit:cover;}
+.lp-com-name-hero{font-size:14px;font-weight:500;color:white;opacity:0.9;}
+.lp-sb-badge{
+  background:rgba(255,255,255,0.1);backdrop-filter:blur(8px);
+  border:0.5px solid rgba(255,255,255,0.18);border-radius:20px;
+  padding:5px 13px;font-size:10px;color:rgba(255,255,255,0.75);
+  letter-spacing:0.08em;text-transform:uppercase;
+  display:flex;align-items:center;gap:5px;
+}
+.lp-content{position:relative;z-index:10;padding:0 32px 44px;animation:heroUp 0.9s ease both;}
+@keyframes heroUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.lp-eyebrow{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin-bottom:9px;}
+.lp-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(42px,5.5vw,72px);
+  font-weight:300;color:white;line-height:1.04;margin-bottom:13px;
+}
+.lp-title em{font-style:italic;}
+.lp-meta{display:flex;align-items:center;gap:16px;font-size:13px;color:rgba(255,255,255,0.6);}
+.lp-stars{color:#FAC75A;letter-spacing:2px;font-size:12px;}
+.lp-div{width:1px;height:14px;background:rgba(255,255,255,0.2);}
+
+/* ── PHOTO GRID ── */
+.photo-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3px;height:240px;}
+.ph{overflow:hidden;cursor:pointer;position:relative;transition:filter 0.25s;}
+.ph:hover{filter:brightness(0.82);}
+.ph::after{content:attr(data-label);position:absolute;bottom:0;left:0;right:0;padding:8px 10px;font-size:10px;font-weight:500;color:white;background:linear-gradient(to top,rgba(0,0,0,0.55),transparent);opacity:0;transition:opacity 0.2s;letter-spacing:0.07em;text-transform:uppercase;}
+.ph:hover::after{opacity:1;}
+.ph-a{background:linear-gradient(145deg,#8fa8d8,#5070b0);}
+.ph-b{background:linear-gradient(145deg,#9898c8,#6868a8);}
+.ph-c{background:linear-gradient(145deg,#a0b8d8,#7890c0);}
+.ph-d{background:linear-gradient(145deg,#c0b0d0,#9878b8);}
+.ph-e{background:linear-gradient(145deg,#88a0c8,#6080a8);}
+.ph-sub{display:grid;grid-template-rows:1fr 1fr;gap:3px;}
+
+/* ── MAIN BODY ── */
+.lp-body{display:grid;grid-template-columns:1fr 368px;gap:48px;padding:44px 32px;max-width:1100px;margin:0 auto;}
+
+/* LEFT */
+.lp-eyebrow2{font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;color:var(--com);margin-bottom:6px;transition:color 0.4s;}
+.lp-suite-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;line-height:1.12;margin-bottom:5px;}
+.lp-suite-sub{font-size:14px;color:var(--muted);margin-bottom:20px;}
+.lp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px;}
+.lp-tag{background:var(--warmer);border:0.5px solid rgba(58,127,213,0.15);border-radius:20px;padding:4px 13px;font-size:12px;color:var(--ink2);}
+.lp-divider{height:0.5px;background:var(--border);margin:24px 0;}
+.lp-sec-title{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:400;margin-bottom:11px;}
+.lp-body-text{font-size:14px;color:var(--ink2);line-height:1.8;}
+.lp-np{margin-top:11px;font-size:13px;color:var(--com);font-style:italic;transition:color 0.4s;}
+.lp-am-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.lp-am{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2);}
+.lp-am-icon{width:34px;height:34px;background:var(--warmer);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.lp-stay-card{display:flex;align-items:flex-start;gap:12px;padding:15px 17px;background:var(--white);border:0.5px solid var(--border);border-radius:var(--r-lg);margin-bottom:10px;transition:border-color 0.3s;}
+.lp-stay-card:hover{border-color:var(--com);}
+.lp-sc-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:background 0.4s;}
+.lp-sc-name{font-size:14px;font-weight:500;margin-bottom:2px;}
+.lp-sc-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.lp-sc-price{font-size:13px;font-weight:500;color:var(--com);white-space:nowrap;margin-left:auto;transition:color 0.4s;}
+
+/* REVIEWS */
+.review{padding:16px 18px;background:var(--white);border:0.5px solid var(--border);border-radius:var(--r-lg);margin-bottom:10px;}
+.rev-head{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.rev-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;transition:background 0.4s;}
+.rev-name{font-size:13px;font-weight:500;}
+.rev-date{font-size:11px;color:var(--muted);}
+.rev-stars{color:#FAC75A;font-size:11px;letter-spacing:1px;}
+.rev-text{font-size:13px;color:var(--ink2);line-height:1.7;font-style:italic;}
+
+/* COMMUNITY CARD */
+.com-card{background:var(--white);border:0.5px solid var(--border);border-radius:var(--r-lg);overflow:hidden;}
+.com-map{height:140px;background:linear-gradient(135deg,#b8ccde,#8aa8c0);display:flex;align-items:center;justify-content:center;position:relative;}
+.map-pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background 0.4s;}
+.com-info{padding:16px 18px;}
+.com-name{font-size:14px;font-weight:500;margin-bottom:2px;}
+.com-detail{font-size:12px;color:var(--muted);}
+.com-stats{display:flex;gap:18px;margin-top:10px;}
+.com-stat{font-size:12px;color:var(--muted);}
+.com-stat span{font-weight:500;color:var(--ink2);}
+
+/* ── BOOKING PANEL ── */
+.bp{
+  position:sticky;top:24px;
+  background:var(--white);
+  border:0.5px solid var(--border);
+  border-radius:var(--r-xl);
+  overflow:hidden;
+  box-shadow:0 8px 40px rgba(0,0,0,0.1),0 2px 8px rgba(0,0,0,0.06);
+}
+.bp-head{padding:22px 22px 18px;transition:background 0.5s;}
+.bp-ct{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;opacity:0.6;margin-bottom:4px;color:white;}
+.bp-sn{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;line-height:1.2;margin-bottom:4px;color:white;}
+.bp-meta{font-size:12px;opacity:0.65;display:flex;align-items:center;gap:7px;color:white;}
+.bp-stars{color:#FAC75A;font-size:11px;}
+.bp-body{padding:18px 22px;}
+.bp-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;display:block;}
+.bp-types{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.bp-type{display:flex;align-items:center;gap:9px;padding:11px 13px;background:var(--warm);border:0.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all 0.25s;font-family:'DM Sans',sans-serif;text-align:left;width:100%;}
+.bp-type:hover,.bp-type.active{background:var(--com-l);border-width:1.5px;}
+.bp-type-name{font-size:13px;font-weight:500;flex:1;color:var(--ink);}
+.bp-type-price{font-size:12px;font-weight:500;color:var(--com);transition:color 0.4s;}
+.bp-input{background:var(--warm);border:0.5px solid var(--border-med);border-radius:9px;padding:10px 13px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--ink);width:100%;margin-bottom:11px;transition:border-color 0.2s;}
+.bp-input:focus{outline:none;border-color:var(--com);}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px;}
+.cost-box{background:var(--warmer);border-radius:10px;padding:13px 15px;margin-bottom:12px;}
+.cost-row{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:3px 0;}
+.cost-row.total{font-weight:500;font-size:14px;border-top:0.5px solid var(--border);margin-top:8px;padding-top:10px;color:var(--com);transition:color 0.4s;}
+.cost-row .lbl{color:var(--muted);}
+.bp-cta{color:white;border:none;border-radius:12px;padding:14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;width:100%;transition:all 0.25s;letter-spacing:0.02em;}
+.bp-cta:hover{opacity:0.9;transform:translateY(-1px);}
+.bp-cta:active{transform:translateY(0);}
+.bp-note{font-size:11px;color:var(--muted);text-align:center;margin-top:9px;line-height:1.6;}
+.direct-lock{background:var(--com-l);border:0.5px dashed var(--border-med);border-radius:10px;padding:11px 13px;font-size:12px;color:var(--com);text-align:center;margin-top:10px;line-height:1.6;transition:background 0.4s,color 0.4s;}
+.direct-lock strong{display:block;font-weight:500;margin-bottom:2px;}
+.bp-watermark{text-align:center;padding:11px;border-top:0.5px solid var(--border);font-size:10px;color:var(--muted);letter-spacing:0.07em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:5px;}
+
+/* CONFIRMATION */
+.bp-confirm{display:none;flex-direction:column;align-items:center;padding:24px;gap:12px;text-align:center;}
+.conf-circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:background 0.4s;}
+.conf-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;}
+.conf-sub{font-size:13px;color:var(--muted);line-height:1.6;}
+.conf-code{background:var(--ink);color:white;border-radius:12px;padding:15px 22px;width:100%;}
+.conf-code-label{font-size:9px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.5;margin-bottom:5px;}
+.conf-code-val{font-family:'Cormorant Garamond',serif;font-size:30px;letter-spacing:0.1em;}
+.conf-pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.conf-pill{border-radius:20px;padding:4px 12px;font-size:11px;font-weight:500;transition:background 0.4s,color 0.4s;}
+
+/* DEV NOTE */
+.dev-note{background:#0a1020;border-radius:0;padding:16px 32px;font-size:12px;line-height:1.8;font-family:'DM Mono',monospace;color:rgba(255,255,255,0.55);border-top:0.5px solid rgba(255,255,255,0.06);}
+.dev-note-title{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.25);margin-bottom:6px;}
+.dev-note span{color:#9FE1CB;}
+.dev-note em{color:#FAC75A;font-style:normal;}
+
+@media(max-width:768px){
+  .lp-body{grid-template-columns:1fr;gap:28px;}
+  .bp{position:relative;top:0;}
+  .photo-grid{height:160px;}
+  .lp-content,.lp-nav{padding-left:18px;padding-right:18px;}
+  .lp-body{padding:28px 18px;}
+  .customizer{padding:10px 16px;}
+  .lp-am-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- CHROME HEADER -->
+<div class="chrome-header">
+  <div class="chrome-logo">
+    <span style="font-size:18px;">🐦</span>
+    <div>
+      <div class="chrome-logo-text">Suite Bird</div>
+      <div class="chrome-tag">Proprietary Module 02 · Guest Listing Page + Brand Customizer</div>
+    </div>
+  </div>
+  <div class="dev-badge">🔒 Custom build required · No open source equivalent</div>
+</div>
+
+<!-- CUSTOMIZER -->
+<div class="customizer">
+  <div class="cust-section">
+    <div class="cust-label">Brand color</div>
+    <div class="swatch active" style="background:#3A7FD5;" onclick="setColor('#3A7FD5','#2260B0',this)" title="SuiteBird Blue"></div>
+    <div class="swatch" style="background:#2E7D6B;" onclick="setColor('#2E7D6B','#1a5a4d',this)" title="Forest teal"></div>
+    <div class="swatch" style="background:#8B3A9E;" onclick="setColor('#8B3A9E','#6a2a7e',this)" title="Plum"></div>
+    <div class="swatch" style="background:#C0622A;" onclick="setColor('#C0622A','#a04818',this)" title="Terracotta"></div>
+    <div class="swatch" style="background:#2C5F8E;" onclick="setColor('#2C5F8E','#1a4470',this)" title="Navy"></div>
+    <div class="swatch" style="background:#5A7A3A;" onclick="setColor('#5A7A3A','#3d5c28',this)" title="Sage"></div>
+    <div class="swatch" style="background:#8B2F3F;" onclick="setColor('#8B2F3F','#6a1f2d',this)" title="Burgundy"></div>
+    <div class="custom-swatch">
+      <input type="color" value="#3A7FD5" oninput="setCustom(this.value)"/>
+      <div class="swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);" title="Custom color"></div>
+    </div>
+  </div>
+  <div class="cust-divider"></div>
+  <div class="cust-section">
+    <div class="cust-label">Community name</div>
+    <input class="cust-input" id="name-input" value="Meadowbrook Senior Living" placeholder="Community name" oninput="updateName(this.value)"/>
+  </div>
+  <div class="cust-divider"></div>
+  <div class="cust-section">
+    <div class="cust-label">Logo</div>
+    <label class="logo-upload-btn">
+      Upload logo
+      <input type="file" accept="image/*" style="display:none;" onchange="uploadLogo(this)"/>
+    </label>
+    <button class="logo-upload-btn" onclick="removeLogo()" style="cursor:pointer;font-family:'DM Sans',sans-serif;border:none;">Remove</button>
+  </div>
+  <div class="cust-hint">Changes cascade live across the entire page</div>
+</div>
+
+<!-- URL BAR -->
+<div class="url-bar">
+  <div class="url-dots">
+    <div class="url-dot" style="background:#ff5f57;"></div>
+    <div class="url-dot" style="background:#febc2e;"></div>
+    <div class="url-dot" style="background:#28c840;"></div>
+  </div>
+  <div class="url-field" id="url-bar">suitebird.com/stay/meadowbrook/suite-204</div>
+</div>
+
+<!-- PAGE BEGINS -->
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <div class="lp-hero">
+    <div class="lp-bg" id="lp-bg"></div>
+    <div class="lp-overlay"></div>
+    <div class="lp-grain"></div>
+    <div class="lp-nav">
+      <div class="lp-com-logo">
+        <div class="lp-logo-circle" id="logo-circle"><span id="logo-initials">MS</span></div>
+        <div class="lp-com-name-hero" id="hero-com-name">Meadowbrook Senior Living</div>
+      </div>
+      <div class="lp-sb-badge">🐦 Powered by SuiteBird</div>
+    </div>
+    <div class="lp-content">
+      <div class="lp-eyebrow">Portland, Oregon · Independent Living</div>
+      <div class="lp-title" id="hero-title">Meadowbrook<br><em>Senior Living</em></div>
+      <div class="lp-meta">
+        <div class="lp-stars">★★★★★</div>
+        <div class="lp-div"></div>
+        <span>4.9 · 24 stays</span>
+        <div class="lp-div"></div>
+        <span>Est. 2008 · 166 residences</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO GRID -->
+  <div class="photo-grid">
+    <div class="ph ph-a" data-label="Living area"></div>
+    <div class="ph-sub">
+      <div class="ph ph-b" data-label="Kitchen"></div>
+      <div class="ph ph-c" data-label="Bedroom"></div>
+    </div>
+    <div class="ph-sub">
+      <div class="ph ph-d" data-label="Courtyard"></div>
+      <div class="ph ph-e" data-label="Dining room"></div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="lp-body">
+
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="lp-eyebrow2" id="suite-eyebrow">Suite 204 · Courtyard view</div>
+      <div class="lp-suite-title">A refined one-bedroom<br>with full kitchen &amp; garden access</div>
+      <div class="lp-suite-sub">1 bedroom · 1 bathroom · 693 sq ft · Furnished · Ground floor</div>
+      <div class="lp-tags">
+        <span class="lp-tag">Full kitchen</span>
+        <span class="lp-tag">In-suite laundry</span>
+        <span class="lp-tag">Courtyard view</span>
+        <span class="lp-tag">Wifi</span>
+        <span class="lp-tag">Concierge</span>
+        <span class="lp-tag">Dining access</span>
+        <span class="lp-tag">Fitness center</span>
+        <span class="lp-tag">24hr staff</span>
+      </div>
+
+      <div class="lp-divider"></div>
+      <div class="lp-sec-title">About this stay</div>
+      <div class="lp-body-text">Suite 204 offers a thoughtfully furnished one-bedroom apartment in the heart of the community. Floor-to-ceiling windows open onto a private courtyard, and the full kitchen means your stay feels like home from the first morning. This is part of the community's guest program — designed for those who want to genuinely experience life here before making a decision, and for families who want to understand what daily life looks like.</div>
+      <div class="lp-np" id="np-line">🐦 No sales staff will contact you during your stay. This time is yours.</div>
+
+      <div class="lp-divider"></div>
+      <div class="lp-sec-title">Amenities</div>
+      <div class="lp-am-grid">
+        <div class="lp-am"><div class="lp-am-icon">🍳</div>Full kitchen with appliances</div>
+        <div class="lp-am"><div class="lp-am-icon">🛁</div>Private bathroom, walk-in shower</div>
+        <div class="lp-am"><div class="lp-am-icon">📶</div>High-speed wifi throughout</div>
+        <div class="lp-am"><div class="lp-am-icon">🧺</div>In-suite washer &amp; dryer</div>
+        <div class="lp-am"><div class="lp-am-icon">🌿</div>Courtyard &amp; garden access</div>
+        <div class="lp-am"><div class="lp-am-icon">🍽️</div>Daily dining room access</div>
+        <div class="lp-am"><div class="lp-am-icon">🏋️</div>Fitness &amp; wellness center</div>
+        <div class="lp-am"><div class="lp-am-icon">🛎️</div>24-hour concierge staff</div>
+        <div class="lp-am"><div class="lp-am-icon">🚗</div>Complimentary parking</div>
+        <div class="lp-am"><div class="lp-am-icon">🎭</div>Activities &amp; events calendar</div>
+      </div>
+
+      <div class="lp-divider"></div>
+      <div class="lp-sec-title">Stay options</div>
+      <div class="lp-stay-card">
+        <div class="lp-sc-icon" id="sc-trial-icon">🏡</div>
+        <div>
+          <div class="lp-sc-name">Trial stay</div>
+          <div class="lp-sc-desc">Complimentary for prospective residents. Experience the community as a future resident — your suite, your schedule, no pressure and no sales contact during your stay.</div>
+        </div>
+        <div class="lp-sc-price">Complimentary</div>
+      </div>
+      <div class="lp-stay-card">
+        <div class="lp-sc-icon" id="sc-ff-icon">👨‍👩‍👧</div>
+        <div>
+          <div class="lp-sc-name">Friend &amp; family stay</div>
+          <div class="lp-sc-desc">For visiting family of current residents. Stay close, stay comfortable. Arranged by your community team and priced per night.</div>
+        </div>
+        <div class="lp-sc-price" id="sc-ff-price">From $150/night</div>
+      </div>
+
+      <div class="lp-divider"></div>
+      <div class="lp-sec-title">The community</div>
+      <div class="com-card">
+        <div class="com-map">
+          <div class="map-pin" id="map-pin"></div>
+        </div>
+        <div class="com-info">
+          <div class="com-name" id="com-card-name">Meadowbrook Senior Living</div>
+          <div class="com-detail">4821 NE Glisan St · Portland, OR 97213</div>
+          <div class="com-stats">
+            <div class="com-stat">Restaurants <span>3 min</span></div>
+            <div class="com-stat">Hospital <span>8 min</span></div>
+            <div class="com-stat">Transit <span>2 min</span></div>
+            <div class="com-stat">Airport <span>22 min</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-divider"></div>
+      <div class="lp-sec-title">What guests say</div>
+      <div class="review">
+        <div class="rev-head">
+          <div class="rev-av" id="av1" style="background:var(--com-l);color:var(--com);">CJ</div>
+          <div>
+            <div class="rev-name">Carol J.</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:1px;">
+              <div class="rev-stars">★★★★★</div>
+              <div class="rev-date">March 2026 · Trial stay</div>
+            </div>
+          </div>
+        </div>
+        <div class="rev-text">"I was nervous about the idea of a trial stay, but this completely changed how I think about the decision. I cooked my own breakfast, attended morning stretch, and had dinner with three residents I hope will be my neighbors soon."</div>
+      </div>
+      <div class="review">
+        <div class="rev-head">
+          <div class="rev-av" style="background:#EDF7ED;color:#2d7a30;">DP</div>
+          <div>
+            <div class="rev-name">David P.</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:1px;">
+              <div class="rev-stars">★★★★★</div>
+              <div class="rev-date">February 2026 · F&F stay</div>
+            </div>
+          </div>
+        </div>
+        <div class="rev-text">"Stayed here to understand my mother's daily life. The suite was beautiful and the staff treated me like a resident. I left completely at peace with her decision to be here."</div>
+      </div>
+      <div class="review">
+        <div class="rev-head">
+          <div class="rev-av" style="background:#F0EBF8;color:#4A2080;">RK</div>
+          <div>
+            <div class="rev-name">Robert K.</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:1px;">
+              <div class="rev-stars">★★★★★</div>
+              <div class="rev-date">January 2026 · F&F stay</div>
+            </div>
+          </div>
+        </div>
+        <div class="rev-text">"The garden view from Suite 204 in the morning is genuinely something. We've already booked again for May."</div>
+      </div>
+
+      <div class="lp-divider"></div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.9;">
+        <strong style="display:block;font-size:13px;color:var(--ink2);margin-bottom:6px;">House rules</strong>
+        Guests must be 30 or older · No children · No pets · Check-in 3:00 PM · Check-out 11:00 AM · Maximum stay 14 nights · Non-smoking property
+      </div>
+    </div>
+
+    <!-- BOOKING PANEL -->
+    <div>
+      <div class="bp" id="bp">
+        <div id="bp-form-section">
+          <div class="bp-head" id="bp-head">
+            <div class="bp-ct" id="bp-ct">Meadowbrook Senior Living</div>
+            <div class="bp-sn">Suite 204<br><span style="font-size:13px;font-family:'DM Sans',sans-serif;opacity:0.72;font-weight:300;">Courtyard view · 1 bed / 1 bath</span></div>
+            <div class="bp-meta"><div class="bp-stars">★★★★★</div><span>4.9 · 24 stays</span></div>
+          </div>
+          <div class="bp-body">
+            <label class="bp-label">Stay type</label>
+            <div class="bp-types">
+              <button class="bp-type active" id="bpt-trial" onclick="selType('trial')">
+                <span style="font-size:15px;">🏡</span>
+                <span class="bp-type-name">Trial stay</span>
+                <span class="bp-type-price">Complimentary</span>
+              </button>
+              <button class="bp-type" id="bpt-ff" onclick="selType('ff')">
+                <span style="font-size:15px;">👨‍👩‍👧</span>
+                <span class="bp-type-name">Friend &amp; family</span>
+                <span class="bp-type-price" id="bptp-ff">$150/night</span>
+              </button>
+            </div>
+            <label class="bp-label">Your name</label>
+            <input class="bp-input" id="bpn" placeholder="Full name"/>
+            <label class="bp-label">Email address</label>
+            <input class="bp-input" id="bpe" placeholder="your@email.com"/>
+            <label class="bp-label">Dates</label>
+            <div class="date-row">
+              <div><label class="bp-label">Check-in</label><input class="bp-input" type="date" id="bpci" style="margin-bottom:0;" oninput="calcCost()"/></div>
+              <div><label class="bp-label">Check-out</label><input class="bp-input" type="date" id="bpco" style="margin-bottom:0;" oninput="calcCost()"/></div>
+            </div>
+            <div class="cost-box" id="cost-box" style="display:none;">
+              <div class="cost-row"><span class="lbl" id="cost-lbl">2 nights × $150</span><span id="cost-sub">$300</span></div>
+              <div class="cost-row"><span class="lbl">Platform fee</span><span>$15</span></div>
+              <div class="cost-row total"><span>Total</span><span id="cost-tot">$315</span></div>
+            </div>
+            <button class="bp-cta" id="bp-cta" onclick="submitBP()">Request this stay</button>
+            <div class="bp-note">Your request goes to the community team. You'll hear back within a few hours.</div>
+            <div class="direct-lock" id="direct-lock">
+              <strong>🔒 Direct booking coming soon</strong>
+              Instant online reservation — coming when this community opens their suites to the network.
+            </div>
+          </div>
+          <div class="bp-watermark">🐦 Powered by SuiteBird.com</div>
+        </div>
+        <div class="bp-confirm" id="bp-conf">
+          <div class="conf-circle" id="conf-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="conf-title">Request received</div>
+          <div class="conf-sub">The community team will confirm your stay within a few hours. A welcome message is on its way to your email.</div>
+          <div class="conf-code" style="width:100%;">
+            <div class="conf-code-label">Reference number</div>
+            <div class="conf-code-val">MB-2049</div>
+          </div>
+          <div class="conf-pills">
+            <span class="conf-pill" id="conf-dates">–</span>
+            <span class="conf-pill">Suite 204</span>
+            <span class="conf-pill" id="conf-type">Trial stay</span>
+          </div>
+          <div class="bp-watermark" style="width:100%;">🐦 Powered by SuiteBird.com</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end lp-body -->
+</div><!-- end page-wrap -->
+
+<!-- DEV NOTE -->
+<div class="dev-note">
+  <div class="dev-note-title">Developer brief — Guest Listing Page + Brand Customizer</div>
+  <span>// Route: </span><em>suitebird.com/stay/[community-slug]/[unit-slug]</em><span>  — Next.js dynamic route, SSR for SEO</span><br>
+  <span>// Community theme (color + logo) loaded from DB on render: </span><em>communities.brand_color, communities.logo_url</em><br>
+  <span>// CommunityThemeContext.tsx cascades color to all branded elements via CSS custom properties</span><br>
+  <span>// Brand customizer in operator dashboard writes to </span><em>PATCH /api/communities/:id</em><span> → Cloudinary (logo) + Supabase (color)</span><br>
+  <span>// Booking panel submits to </span><em>POST /api/bookings/request</em><span> — creates pending booking, triggers admin notification</span><br>
+  <span>// "Direct booking coming soon" gate controlled by </span><em>communities.direct_booking_enabled</em><span> flag</span><br>
+  <span>// Reviews sourced from </span><em>guest_reviews</em><span> table, filtered by community_id, min 4-star</span>
+</div>
+
+<script>
+let stayType='trial';
+let currentColor='#3A7FD5';
+let currentDark='#2260B0';
+
+const presets={
+  '#3A7FD5':{dark:'#2260B0',h1:'#06182e',h2:'#0e3070',h3:'#3A7FD5'},
+  '#2E7D6B':{dark:'#1a5a4d',h1:'#061e18',h2:'#0e4a3a',h3:'#2E7D6B'},
+  '#8B3A9E':{dark:'#6a2a7e',h1:'#1c0828',h2:'#3a1460',h3:'#8B3A9E'},
+  '#C0622A':{dark:'#a04818',h1:'#1e0c06',h2:'#5a2808',h3:'#C0622A'},
+  '#2C5F8E':{dark:'#1a4470',h1:'#060e20',h2:'#0e2848',h3:'#2C5F8E'},
+  '#5A7A3A':{dark:'#3d5c28',h1:'#0a1206',h2:'#1e3010',h3:'#5A7A3A'},
+  '#8B2F3F':{dark:'#6a1f2d',h1:'#1a060a',h2:'#3a1018',h3:'#8B2F3F'},
+};
+
+function applyColor(hex,dark){
+  currentColor=hex;currentDark=dark;
+  const p=presets[hex]||{dark:dark,h1:'#06182e',h2:'#0e3070',h3:hex};
+  document.getElementById('lp-bg').style.background=
+    `linear-gradient(160deg,${p.h1} 0%,${p.h2} 45%,${p.h3} 100%)`;
+  document.getElementById('bp-head').style.background=
+    `linear-gradient(135deg,${dark},${hex})`;
+  document.getElementById('bp-cta').style.background=hex;
+  document.getElementById('conf-circle').style.background=
+    `linear-gradient(135deg,${dark},${hex})`;
+  document.getElementById('map-pin').style.background=hex;
+  document.documentElement.style.setProperty('--com',hex);
+  document.documentElement.style.setProperty('--com-l',hex+'22');
+  document.documentElement.style.setProperty('--com-d',dark);
+  document.getElementById('av1').style.background=hex+'22';
+  document.getElementById('av1').style.color=hex;
+  document.getElementById('sc-trial-icon').style.background=hex+'22';
+  document.getElementById('sc-ff-icon').style.background=hex+'22';
+  document.querySelectorAll('.conf-pill').forEach(p=>{p.style.background=hex+'22';p.style.color=hex;});
+  document.getElementById('direct-lock').style.background=hex+'18';
+  document.getElementById('direct-lock').style.borderColor=hex+'44';
+  document.getElementById('direct-lock').style.color=hex;
+}
+
+function setColor(hex,dark,el){
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  applyColor(hex,dark);
+}
+
+function setCustom(hex){
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  const darkened=hex;
+  applyColor(hex,darkened);
+}
+
+function updateName(name){
+  const parts=name.trim().split(' ');
+  const ini=((parts[0]?.[0]||'')+(parts[1]?.[0]||'')).toUpperCase()||'SB';
+  document.getElementById('logo-initials').textContent=ini;
+  document.getElementById('hero-com-name').textContent=name||'Your Community';
+  document.getElementById('bp-ct').textContent=name;
+  document.getElementById('com-card-name').textContent=name;
+  const words=name.split(' ');
+  const line1=words.slice(0,2).join(' ');
+  const line2=words.slice(2).join(' ');
+  document.getElementById('hero-title').innerHTML=line1+(line2?'<br><em>'+line2+'</em>':'');
+  const slug=name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+  document.getElementById('url-bar').textContent=`suitebird.com/stay/${slug}/suite-204`;
+}
+
+function uploadLogo(input){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const circle=document.getElementById('logo-circle');
+    circle.innerHTML=`<img src="${e.target.result}" alt="Community logo"/>`;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function removeLogo(){
+  const circle=document.getElementById('logo-circle');
+  const name=document.getElementById('name-input').value;
+  const parts=name.trim().split(' ');
+  const ini=((parts[0]?.[0]||'')+(parts[1]?.[0]||'')).toUpperCase()||'SB';
+  circle.innerHTML=`<span id="logo-initials">${ini}</span>`;
+}
+
+function selType(t){
+  stayType=t;
+  document.getElementById('bpt-trial').classList.toggle('active',t==='trial');
+  document.getElementById('bpt-ff').classList.toggle('active',t==='ff');
+  document.getElementById('bpt-trial').style.borderColor=t==='trial'?currentColor:'rgba(58,127,213,0.12)';
+  document.getElementById('bpt-ff').style.borderColor=t==='ff'?currentColor:'rgba(58,127,213,0.12)';
+  calcCost();
+}
+
+function calcCost(){
+  const ci=document.getElementById('bpci').value;
+  const co=document.getElementById('bpco').value;
+  if(!ci||!co)return;
+  const n=Math.round((new Date(co)-new Date(ci))/86400000);
+  if(n<=0)return;
+  const cb=document.getElementById('cost-box');
+  if(stayType==='trial'){cb.style.display='none';return;}
+  cb.style.display='block';
+  const sub=n*150;
+  document.getElementById('cost-lbl').textContent=n+' night'+(n>1?'s':'')+' × $150';
+  document.getElementById('cost-sub').textContent='$'+sub;
+  document.getElementById('cost-tot').textContent='$'+(sub+15);
+}
+
+function submitBP(){
+  const n=document.getElementById('bpn').value;
+  const e=document.getElementById('bpe').value;
+  const ci=document.getElementById('bpci').value;
+  const co=document.getElementById('bpco').value;
+  if(!n||!e||!ci||!co){
+    const b=document.getElementById('bp-cta');
+    b.textContent='Please fill in all fields';
+    setTimeout(()=>b.textContent='Request this stay',2500);return;
+  }
+  const d1=new Date(ci),d2=new Date(co);
+  const opts={month:'short',day:'numeric'};
+  document.getElementById('conf-dates').textContent=
+    d1.toLocaleDateString('en-US',opts)+' – '+d2.toLocaleDateString('en-US',opts);
+  document.getElementById('conf-type').textContent=
+    stayType==='trial'?'Trial stay':'F&F stay';
+  document.getElementById('bp-form-section').style.display='none';
+  const conf=document.getElementById('bp-conf');
+  conf.style.display='flex';conf.style.flexDirection='column';
+}
+
+// init
+applyColor('#3A7FD5','#2260B0');
+</script>
+</body>
+</html>
